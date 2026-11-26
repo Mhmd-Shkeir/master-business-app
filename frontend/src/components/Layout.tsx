@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth-context";
 import { Avatar } from "./Avatar";
@@ -61,6 +61,13 @@ export function Layout({ children }: { children: ReactNode }) {
     () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Below md the sidebar is an off-canvas drawer; while closed it must not hold keyboard focus.
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  );
+  const openMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
   const iconClass = "h-5 w-5";
 
   async function handleLogout() {
@@ -76,6 +83,33 @@ export function Layout({ children }: { children: ReactNode }) {
     setMobileOpen(false);
   }
 
+  useEffect(() => {
+    const mql = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  // Move focus into the drawer when it opens and back to the Open menu button when it closes.
+  useEffect(() => {
+    if (mobileOpen && !wasOpenRef.current) {
+      closeMenuButtonRef.current?.focus();
+    } else if (!mobileOpen && wasOpenRef.current && isMobile) {
+      openMenuButtonRef.current?.focus();
+    }
+    wasOpenRef.current = mobileOpen;
+  }, [mobileOpen, isMobile]);
+
+  // Escape closes the mobile drawer.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   return (
     <div className="flex h-screen overflow-hidden bg-neutral-50">
       {mobileOpen && (
@@ -87,6 +121,7 @@ export function Layout({ children }: { children: ReactNode }) {
       )}
 
       <aside
+        inert={isMobile && !mobileOpen ? true : undefined}
         className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 flex-col border-r border-neutral-800 bg-neutral-950 transition-transform duration-200 md:relative md:translate-x-0 md:transition-[width] md:duration-150 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${collapsed ? "md:w-[68px]" : "md:w-60 xl:w-64"}`}
@@ -113,6 +148,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </button>
           </div>
           <button
+            ref={closeMenuButtonRef}
             type="button"
             onClick={closeMobile}
             aria-label="Close menu"
@@ -197,6 +233,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 py-3 md:hidden">
           <div className="flex items-center gap-3">
             <button
+              ref={openMenuButtonRef}
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
