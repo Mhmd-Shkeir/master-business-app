@@ -134,6 +134,8 @@ projectsRouter.post("/", requireRole("ADMIN", "SALES"), async (req, res) => {
     return res.status(400).json({ error: "Invalid request body", details: parsed.error.flatten() });
   }
   const data = parsed.data;
+  const customer = await prisma.customer.findUnique({ where: { id: data.customerId }, select: { id: true } });
+  if (!customer) return res.status(400).json({ error: "Customer not found" });
 
   const project = await prisma.project.create({
     data: {
