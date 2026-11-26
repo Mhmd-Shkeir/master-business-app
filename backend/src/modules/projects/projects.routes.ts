@@ -262,7 +262,7 @@ projectsRouter.post("/:id/payment", async (req, res) => {
 
 const addExpenseSchema = z
   .object({
-    category: z.string().min(1),
+    category: z.string().trim().min(1),
     amount: z.coerce.number().positive(),
     note: z.string().optional(),
   })
