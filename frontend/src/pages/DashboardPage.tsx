@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { DueDate } from "../components/DueDate";
@@ -149,10 +150,16 @@ function DailyBriefDrawer({
     );
   }
 
-  return (
+  // Portalled to <body>: the page root uses animate-fade-in, and an animated ancestor
+  // becomes the containing block for `position: fixed`, so the closed (translate-x-full)
+  // drawer used to widen the page's scroll area and show a horizontal scrollbar (#292).
+  // When closed it is also inert/aria-hidden so its links can't be tabbed to.
+  return createPortal(
     <>
       {open && <div className="fixed inset-0 z-40 bg-black/30" onClick={onClose} aria-hidden="true" />}
       <div
+        aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-white shadow-2xl transition-transform duration-200 ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
@@ -215,7 +222,8 @@ function DailyBriefDrawer({
           />
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
 
@@ -716,7 +724,7 @@ export function DashboardPage() {
                       <p className="truncate text-sm font-medium text-neutral-900">{p.projectName}</p>
                       <StatusBadge status={p.status} />
                     </div>
-                    <p className="truncate text-xs text-neutral-500">
+                    <p className="break-words text-xs text-neutral-500 sm:truncate">
                       {p.customer?.name} · Due {formatDate(p.dueDate)}
                       {(p.financial?.estimatedRevenue ?? p.financial?.estimatedCost) != null &&
                         ` · ${formatCurrency(p.financial?.estimatedRevenue ?? p.financial?.estimatedCost, p.financial?.currency)}`}
