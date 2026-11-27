@@ -751,14 +751,14 @@ export function DashboardPage() {
         </div>
         <div className="overflow-hidden rounded-xl border border-neutral-200/70 bg-white shadow-sm">
           <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-sm">
+          <table className="w-full text-sm sm:min-w-[700px]">
             <thead className="bg-neutral-50 text-left text-xs font-medium uppercase tracking-wide text-neutral-500">
               <tr>
                 <th className="px-4 py-2.5">Project</th>
-                <th className="px-4 py-2.5">Customer</th>
+                <th className="hidden px-4 py-2.5 sm:table-cell">Customer</th>
                 <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Owner</th>
-                <th className="px-4 py-2.5">Due</th>
+                <th className="hidden px-4 py-2.5 sm:table-cell">Owner</th>
+                <th className="hidden px-4 py-2.5 sm:table-cell">Due</th>
                 <th className="px-4 py-2.5 text-right">Value</th>
               </tr>
             </thead>
@@ -788,8 +788,13 @@ export function DashboardPage() {
                       {p.projectName}
                     </Link>
                     <p className="font-mono text-xs text-neutral-400">{p.id.slice(-8).toUpperCase()}</p>
+                    <div className="mt-0.5 space-y-0.5 text-xs text-neutral-500 sm:hidden">
+                      <p>{p.customer?.name ?? "—"}</p>
+                      <p>Owner: {p.owner?.name ?? "—"}</p>
+                      <p>Due: <DueDate date={p.dueDate} overdue={p.needsAttention.overdue} /></p>
+                    </div>
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td className="hidden px-4 py-2.5 sm:table-cell">
                     <div className="flex items-center gap-2 text-neutral-600">
                       {p.customer?.name && <Avatar name={p.customer.name} />}
                       {p.customer?.name ?? "—"}
@@ -798,8 +803,8 @@ export function DashboardPage() {
                   <td className="px-4 py-2.5">
                     <StatusBadge status={p.status} />
                   </td>
-                  <td className="px-4 py-2.5 text-neutral-600">{p.owner?.name ?? "—"}</td>
-                  <td className="px-4 py-2.5 text-neutral-600">
+                  <td className="hidden px-4 py-2.5 text-neutral-600 sm:table-cell">{p.owner?.name ?? "—"}</td>
+                  <td className="hidden px-4 py-2.5 text-neutral-600 sm:table-cell">
                     <DueDate date={p.dueDate} overdue={p.needsAttention.overdue} />
                   </td>
                   <td className="px-4 py-2.5 text-right text-neutral-600">

@@ -31,7 +31,7 @@ function extractError(err: unknown, fallback: string): string {
   return (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? fallback;
 }
 
-function AIAssistantPanel({ projectId, projectName }: { projectId: string; projectName: string }) {
+function AIAssistantPanel({ projectId, projectName, canDraft = true }: { projectId: string; projectName: string; canDraft?: boolean }) {
   const draftEmail = useDraftEmail(projectId);
   const confirmNote = useConfirmNote(projectId);
   const projectQuery = useAIQuery();
@@ -90,7 +90,7 @@ function AIAssistantPanel({ projectId, projectName }: { projectId: string; proje
         AI Assistant
       </h2>
 
-      {!drafted && (
+      {canDraft && !drafted && (
         <button
           type="button"
           onClick={handleDraft}
@@ -798,7 +798,7 @@ export function ProjectDetailPage() {
                     disabled={!reason.trim() || override.isPending}
                     className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                   >
-                    Confirm Override
+                    {override.isPending ? "Saving..." : "Confirm Override"}
                   </button>
                   <button
                     type="button"
@@ -855,7 +855,7 @@ export function ProjectDetailPage() {
                 disabled={transition.isPending}
                 className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
               >
-                Move to {nextStage}
+                {transition.isPending ? "Saving..." : `Move to ${nextStage}`}
               </button>
             )}
             {isAdmin &&
@@ -875,7 +875,7 @@ export function ProjectDetailPage() {
         {actionError && <p className="mb-4 text-sm text-red-600">{actionError}</p>}
 
         {/* AI Assistant */}
-        {!editing && <AIAssistantPanel projectId={project.id} projectName={project.projectName} />}
+        {!editing && <AIAssistantPanel projectId={project.id} projectName={project.projectName} canDraft={isAdmin || project.status !== "CLOSED"} />}
 
         {/* Activity timeline */}
         <div>

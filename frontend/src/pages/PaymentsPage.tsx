@@ -49,12 +49,12 @@ function PaymentTable({
 
       <div className="overflow-hidden rounded-xl border border-neutral-200/70 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[440px] text-left text-sm">
+          <table className="w-full text-left text-sm sm:min-w-[440px]">
             <thead className="bg-neutral-50 text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
               <tr>
                 <th scope="col" className="px-3 py-3">Project</th>
-                <th scope="col" className="px-3 py-3">Party</th>
-                <th scope="col" className="px-3 py-3 text-right">Paid</th>
+                <th scope="col" className="hidden px-3 py-3 sm:table-cell">Party</th>
+                <th scope="col" className="hidden px-3 py-3 text-right sm:table-cell">Paid</th>
                 <th scope="col" className="px-3 py-3 text-right">Outstanding</th>
               </tr>
             </thead>
@@ -65,10 +65,14 @@ function PaymentTable({
               {active.map(p => {
                 const currency = p.financial?.currency ?? "USD";
                 const canRecord = user?.role === "ADMIN" || p.status !== "CLOSED";
+                const party = side === "customer"
+                  ? (p.customer?.name || "No customer assigned")
+                  : (p.supplier?.name || "No supplier assigned");
                 return (
                   <tr key={p.id} className="border-t border-neutral-100 align-top">
                     <td className="px-3 py-3">
                       <Link className="font-medium text-neutral-900 hover:text-indigo-600 hover:underline" to={`/projects/${p.id}`}>{p.projectName}</Link>
+                      <p className="text-xs text-neutral-400 sm:hidden">{party}</p>
                       {canRecord && openFor !== p.id && (
                         <button type="button" className="mt-1 block text-xs font-medium text-indigo-600 hover:underline" onClick={() => setOpenFor(p.id)}>
                           Record payment
@@ -80,8 +84,8 @@ function PaymentTable({
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-neutral-600">{side === "customer" ? p.customer?.name : p.supplier?.name}</td>
-                    <td className="px-3 py-3 text-right text-neutral-600">{formatCurrency(p.financial?.[paidField], currency)}</td>
+                    <td className="hidden px-3 py-3 text-neutral-600 sm:table-cell">{party}</td>
+                    <td className="hidden px-3 py-3 text-right text-neutral-600 sm:table-cell">{formatCurrency(p.financial?.[paidField], currency)}</td>
                     <td className="px-3 py-3 text-right font-medium text-neutral-800">{formatCurrency(p.financial?.[balanceField], currency)}</td>
                   </tr>
                 );
@@ -104,7 +108,7 @@ export function PaymentsPage() {
 
   return (
     <div className="animate-fade-in w-full px-4 py-5 sm:px-8 sm:py-6">
-      <PageHeader title="Payments" subtitle="Track receivables and payables across active projects" />
+      <PageHeader title="Payments" subtitle="Track receivables and payables across all projects" />
       {isLoading && <p className="text-sm text-neutral-400">Loading...</p>}
       {error && <ErrorState message="Failed to load payments." onRetry={() => refetch()} />}
       {!error && (
