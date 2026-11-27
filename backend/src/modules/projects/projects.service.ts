@@ -153,6 +153,16 @@ export async function overrideShipmentHold(projectId: string, user: AuthUser, re
         message: `Shipment hold overridden by ${admin?.name ?? user.id} at ${new Date().toISOString()}. Reason: ${reason}`,
       },
     });
+    // Same SYSTEM status-change entry as transitionProjectStatus, so roles that only
+    // see status changes (Sales, Procurement) can see the project was closed.
+    await tx.activity.create({
+      data: {
+        projectId,
+        userId: user.id,
+        type: "SYSTEM",
+        message: `Status changed from ${project.status} to CLOSED.`,
+      },
+    });
     return result;
   });
 }
